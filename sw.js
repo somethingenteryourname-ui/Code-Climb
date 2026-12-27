@@ -1,7 +1,7 @@
 /* Keeps a copy of the app on the phone so it opens without internet.
    With internet it always gets the newest files first, so updates show up by themselves. */
-const CACHE = 'code-climb-v1';
-const FILES = ['./', 'app.js', 'bank.js', 'makers.js', 'manifest.webmanifest', 'fonts/rubik-latin-wght-normal.woff2',
+const CACHE = 'code-climb-v2';
+const FILES = ['./', 'app.js', 'bank.js', 'makers.js', 'lessons.js', 'traces.js', 'scene.js', 'games.js', 'style.css', 'manifest.webmanifest', 'fonts/rubik-latin-wght-normal.woff2',
   'fonts/jetbrains-mono-latin-wght-normal.woff2', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

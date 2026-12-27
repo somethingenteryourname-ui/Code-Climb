@@ -39,7 +39,7 @@ svg.i{width:20px;height:20px;flex:none}
 .hero{position:relative;height:min(330px,46vh);min-height:290px;background:#ff9a5c;overflow:hidden;color:#1f1540}
 .hero>svg{position:absolute;inset:0;width:100%;height:100%}
 .hero .wrap{position:relative;padding-top:calc(18px + env(safe-area-inset-top));display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.hero .pill{background:#fff;color:#1f1540}.hero .r{display:flex;gap:8px;flex:none}@media(max-width:480px){.hero .wide{display:none}.hero h1{font-size:33px;white-space:nowrap}}
+.hero .pill{background:#fff;color:#1f1540}.hero .r{display:flex;gap:8px;flex:none}@media(max-width:480px){.hero .wide{display:none}.hero h1{font-size:28px;white-space:nowrap}.hero .pill{padding:8px 11px}.hero .r{gap:6px!important}}
 .hero p{font-weight:500;margin-top:4px}
 .next{background:var(--key);color:var(--onkey)}.next .wrap{padding-block:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .next b{font-size:18px;display:block;line-height:1.25}.next button{border-radius:14px;padding:10px 20px;font-weight:700;min-height:50px}
@@ -98,14 +98,20 @@ pre .k{color:#ff9fb8}pre .s{color:#ffd873}pre .n{color:#8fe3ff}pre .c{color:#a79
 @media(max-width:600px){.row{grid-template-columns:minmax(0,8.4em) 1fr 4.4em}}
 .miss{background:var(--card);border-radius:16px;padding:14px 16px;margin-top:10px}.miss pre{margin:10px 0;font-size:14px;padding:12px}.miss p{margin-top:4px}
 </style>
+<link rel="stylesheet" href="style.css">
 <main id="app"><div class="wrap"><h1 style="padding-top:40px">Code Climb</h1><p class="soft">Loading your progress</p></div></main>
 <style>
 #tip{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:460px;margin:auto;background:#1f1540;color:#fff;border-radius:18px;padding:14px 8px 14px 18px;display:flex;gap:10px;align-items:center;z-index:5;box-shadow:0 8px 24px #1f154055,inset 0 0 0 1px #5a4a94}#tip[hidden]{display:none}#tip span{flex:1;font-size:15px;line-height:1.4}#tip button{width:44px;font-size:24px;flex:none}
 </style>
 <div id="tip" hidden><span><b>Get the app:</b> tap Share, then Add to Home Screen.</span><button aria-label="Close">×</button></div>
+<div id="pop"></div>
 <div id="say" aria-live="polite"></div>
 <script src="bank.js"></script>
 <script src="makers.js"></script>
+<script src="lessons.js"></script>
+<script src="traces.js"></script>
+<script src="scene.js"></script>
+<script src="games.js"></script>
 <script src="app.js"></script>
 <script>
 {
