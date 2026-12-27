@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Code Climb</title>
+<meta name="description" content="Coding questions that get harder when you're right and easier when you're wrong.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Code Climb">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17112b" media="(prefers-color-scheme: dark)">
+<style>
+@font-face{font-family:Rubik;src:url(fonts/rubik-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2");font-weight:100 800;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17112b);--card:light-dark(#f4f1f8,#241b40);--ink:light-dark(#1f1540,#f6f2ff);--soft:light-dark(#625a7a,#b5abd0);--line:light-dark(#ddd6e8,#3d3260);--key:light-dark(#2b1f63,#ffcf4a);--onkey:light-dark(#fff,#1f1540);--sun:#ffcf4a;--ok:light-dark(#0a7a4b,#4fdc9c);--okbg:light-dark(#dff6ea,#123c33);--no:light-dark(#c22a3a,#ff8f97);--nobg:light-dark(#ffe6e7,#4a1a30);--g1:#2f55e0;--g2:#c4265f;--g3:#bd4a08;--g4:#0a7871;--code:#1f1540}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2,h3,p{margin:0}h1{font-weight:900;font-size:36px;line-height:1.05}h2{font-weight:700;font-size:21px;line-height:1.2}
+code,pre{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}code{overflow-wrap:anywhere;font-size:.94em}
+.wrap{max-width:1000px;margin:auto;padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+.soft{color:var(--soft)}.sm{font-size:14px}
+.go{background:var(--key);color:var(--onkey);font-weight:700;border-radius:14px;padding:12px 20px;min-height:52px}
+.pill{background:var(--card);border-radius:99px;padding:8px 14px;font-weight:700;display:inline-flex;gap:7px;align-items:center}
+svg.i{width:20px;height:20px;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.hero{position:relative;height:min(330px,46vh);min-height:290px;background:#ff9a5c;overflow:hidden;color:#1f1540}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;padding-top:calc(18px + env(safe-area-inset-top));display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.hero .pill{background:#fff;color:#1f1540}.hero .r{display:flex;gap:8px;flex:none}@media(max-width:480px){.hero .wide{display:none}.hero h1{font-size:33px;white-space:nowrap}}
+.hero p{font-weight:500;margin-top:4px}
+.next{background:var(--key);color:var(--onkey)}.next .wrap{padding-block:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.next b{font-size:18px;display:block;line-height:1.25}.next button{border-radius:14px;padding:10px 20px;font-weight:700;min-height:50px}
+.next .a{background:var(--sun);color:#1f1540}.next .b{box-shadow:inset 0 0 0 2px currentColor}
+:root[data-theme=dark] .next .a{background:#1f1540;color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .next .a{background:#1f1540;color:#fff}}
+.grp{margin-top:30px}.grp>div:first-child{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(152px,100%),1fr))}
+.card{background:var(--c);color:#fff;border-radius:20px;padding:14px;height:164px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;transition:transform .15s}
+.card:active{transform:scale(.97)}
+.card .m{position:absolute;top:2px;left:10px;font:700 46px/1.2 "JetBrains Mono",monospace;opacity:.32;white-space:nowrap}
+.card .lv{position:absolute;top:12px;right:12px;background:#fff;color:var(--c);font-weight:900;border-radius:99px;padding:2px 10px;font-size:14px}
+.card b{line-height:1.15;font-size:17px}.card small{font-size:13px;margin-top:6px}
+.steps{display:flex;align-items:flex-end;gap:3px;height:22px}.steps i{flex:1;border-radius:3px;background:currentColor;opacity:.25}.steps i.on{opacity:1}
+.card .steps{height:14px;margin-top:8px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:2}
+nav button{flex:1;max-width:220px;display:grid;justify-items:center;gap:2px;padding:9px;font-size:13px;font-weight:500;color:var(--soft)}nav [aria-current]{color:var(--ink);font-weight:700}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:calc(10px + env(safe-area-inset-top));min-height:58px}
+.top button{font-weight:700}.top .pill button{min-height:0}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:500;z-index:9;width:max-content;max-width:90vw}
+</style>
+<style>
+.subhead{background:var(--c);color:#fff;padding-bottom:22px}.subhead .steps{height:64px;margin:16px 0 10px;gap:5px}.subhead .steps i{border-radius:6px}.subhead .steps i.now{background:var(--sun);opacity:1}
+.subhead h1{margin-top:6px}
+.lvl{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border-radius:16px;padding:12px 14px;margin-top:10px;min-height:64px}
+.lvl .n{width:42px;height:42px;border-radius:50%;background:var(--c);color:#fff;font-weight:900;display:grid;place-items:center;flex:none}.lvl span:nth-child(2){flex:1}
+.lvl:disabled{cursor:default;color:var(--soft)}.lvl:disabled .n{background:var(--line);color:var(--soft)}.lvl b{display:block;line-height:1.3}
+.play{max-width:680px}
+.meter{display:flex;align-items:flex-end;gap:14px;margin:4px 0 18px}.meter .steps{flex:1;height:44px;color:var(--c);gap:4px}.meter .steps i{transition:opacity .3s,background .3s}.meter .steps i.now{background:var(--sun);opacity:1;box-shadow:inset 0 0 0 2px var(--ink)}
+.meter b{font-size:15px;line-height:1.2;white-space:nowrap}
+.dots{display:flex;gap:5px;margin-bottom:14px}.dots i{flex:1;height:6px;border-radius:9px;background:var(--line)}.dots .y{background:var(--ok)}.dots .x{background:var(--no)}.dots .s{background:var(--soft)}
+.q{font-size:21px;font-weight:700;line-height:1.35}
+pre{background:var(--code);color:#f4f0ff;border-radius:16px;padding:16px;margin:16px 0 0;overflow-x:auto;font-size:15px;line-height:1.6;font-weight:500}
+pre .k{color:#ff9fb8}pre .s{color:#ffd873}pre .n{color:#8fe3ff}pre .c{color:#a79cc9}
+.opts{display:grid;gap:10px;margin-top:18px}
+.opt{background:var(--card);border-radius:14px;padding:13px 16px;text-align:left;display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:54px;box-shadow:inset 0 0 0 2px transparent;font-weight:500}
+.opt.sel{box-shadow:inset 0 0 0 3px var(--c)}.opt.good{background:var(--okbg);box-shadow:inset 0 0 0 3px var(--ok)}.opt.wrong{background:var(--nobg);box-shadow:inset 0 0 0 3px var(--no)}.opt:disabled{cursor:default}
+.opt.mono,.line{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:15px}.opt em{font:700 14px Rubik,sans-serif;flex:none}
+.hint{background:light-dark(#fff1cc,#4b3a12);border-radius:14px;padding:13px 16px;margin-top:16px}
+.boxes{position:relative;display:flex;flex-wrap:wrap;gap:6px;margin-top:22px;justify-content:center}.boxes span{width:40px;height:50px;border-radius:10px;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;font:700 22px "JetBrains Mono",monospace}
+.boxes .giv{color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}.boxes .cur{box-shadow:inset 0 0 0 3px var(--sun)}:root .boxes .giv{color:light-dark(var(--c),#fff)}
+.boxes input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+.typed{width:100%;margin-top:18px;border:0;border-radius:14px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);padding:14px 16px;font:700 20px "JetBrains Mono",monospace}
+.match{position:relative;display:grid;grid-template-columns:2fr 3fr;gap:10px 34px;margin-top:18px}.match>div{display:grid;gap:10px;align-content:start}.match svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.match .opt{justify-content:center;text-align:center;padding:10px;line-height:1.3;font-size:15px;min-height:62px;width:100%}.match .opt.p0{background:#2f55e0;color:#fff}.match .opt.p1{background:#c4265f;color:#fff}.match .opt.p2{background:#bd4a08;color:#fff}.match .opt.p3{background:#0a7871;color:#fff}
+.build{min-height:64px;border-radius:16px;background:var(--code);color:#f4f0ff;padding:10px;margin-top:16px;display:grid;gap:6px}.line{text-align:left;white-space:pre-wrap;padding:8px 12px;border-radius:10px;background:var(--card);width:100%;font-weight:500;overflow-wrap:anywhere}.build .line{background:#3a2d6b}.build p{padding:8px;color:#c9bff0}
+.fb{scroll-margin-bottom:calc(100px + env(safe-area-inset-bottom));border-radius:16px;padding:16px;margin-top:18px}.fb.y{background:var(--okbg)}.fb.x{background:var(--nobg)}.fb h3{font-size:19px;font-weight:900;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.fb.y h3{color:var(--ok)}.fb.x h3{color:var(--no)}.fb p{margin-top:6px}
+.bar{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(12px + env(safe-area-inset-bottom));z-index:2}.bar .wrap{display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px}
+.bar button{border-radius:14px;font-weight:700;min-height:54px;line-height:1.2;padding:6px}.bar .h{background:#ffcf4a;color:#1f1540}.bar .k{background:var(--card)}.bar .all{grid-column:1/-1}.bar button:disabled{opacity:.45;cursor:default}
+.path{display:flex;align-items:flex-end;gap:6px;height:170px;margin-top:20px}.path div{flex:1;border-radius:8px 8px 0 0;display:grid;align-content:start;justify-items:center;padding-top:6px;font-weight:900;font-size:15px;color:#fff}.path .y{background:#0a7a4b}.path .x{background:#c22a3a}.path .s{background:#6d6488}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}.nums div{background:var(--card);border-radius:16px;padding:12px 6px;text-align:center}.nums b{display:block;font-size:26px;font-weight:900;line-height:1.15}.nums span{font-size:13px;color:var(--soft)}
+@media(max-width:380px){.nums{grid-template-columns:1fr 1fr}.boxes span{width:34px}}
+.sec{margin-top:32px}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px;text-align:center;font-size:14px}.week i{font-style:normal;font-weight:700;display:grid;place-items:center;aspect-ratio:1;max-width:48px;margin:6px auto 0;border-radius:50%;background:var(--card);width:100%;color:var(--soft)}.week .d{background:#ffcf4a;color:#1f1540}.week .t{box-shadow:0 0 0 3px var(--ink)}
+.rows{display:grid;gap:10px;margin-top:14px}.row{display:grid;grid-template-columns:minmax(0,11em) 1fr 5.4em;gap:12px;align-items:center;font-size:15px}.row u{display:block;height:16px;border-radius:9px;background:var(--card);overflow:hidden}.row u i{display:block;height:100%;border-radius:9px;background:var(--c)}.row span:last-child{text-align:right;font-weight:700;font-size:14px}
+.cols{display:flex;gap:6px;height:150px;align-items:flex-end;margin-top:14px}.cols div{flex:1;text-align:center;font-size:13px;height:100%;display:flex;flex-direction:column;justify-content:flex-end}.cols i{display:block;background:var(--key);border-radius:6px 6px 0 0;min-height:3px}.cols .none i{background:var(--line)}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,8.4em) 1fr 4.4em}}
+.miss{background:var(--card);border-radius:16px;padding:14px 16px;margin-top:10px}.miss pre{margin:10px 0;font-size:14px;padding:12px}.miss p{margin-top:4px}
+</style>
+<main id="app"><div class="wrap"><h1 style="padding-top:40px">Code Climb</h1><p class="soft">Loading your progress</p></div></main>
+<style>
+#tip{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:460px;margin:auto;background:#1f1540;color:#fff;border-radius:18px;padding:14px 8px 14px 18px;display:flex;gap:10px;align-items:center;z-index:5;box-shadow:0 8px 24px #1f154055,inset 0 0 0 1px #5a4a94}#tip[hidden]{display:none}#tip span{flex:1;font-size:15px;line-height:1.4}#tip button{width:44px;font-size:24px;flex:none}
+</style>
+<div id="tip" hidden><span><b>Get the app:</b> tap Share, then Add to Home Screen.</span><button aria-label="Close">×</button></div>
+<div id="say" aria-live="polite"></div>
+<script src="bank.js"></script>
+<script src="makers.js"></script>
+<script src="app.js"></script>
+<script>
+{
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.storage?.persist?.().catch(() => {});
+  /* On an iPhone or iPad in the browser, say how to install. Hidden once it runs as an app. */
+  const tip = document.getElementById('tip'), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  let closed = false; try { closed = !!localStorage.getItem('code-climb-tip'); } catch {}
+  tip.hidden = !ios || app || closed;
+  const close = () => { tip.hidden = true; };
+  tip.querySelector('button').onclick = () => { close(); try { localStorage.setItem('code-climb-tip', '1'); } catch {} };
+  document.getElementById('app').addEventListener('click', e => { if (e.target.closest('button')) close(); });
+}
+</script>
+</body>
+</html>
