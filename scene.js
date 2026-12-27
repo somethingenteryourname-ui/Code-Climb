@@ -1,4 +1,5 @@
-/* The look and feel: the mountain and its light, the goat, sparks and sounds. */
+/* The look and feel: the light at Nibble's camp, the goat, sparks and sounds.
+   The city on the home page is in city.js. */
 const CALM = () => matchMedia('(prefers-reduced-motion:reduce)').matches || document.documentElement.classList.contains('calm');
 
 /* ---------- light ----------
@@ -35,33 +36,11 @@ const setLight = (el, h) => {
   return L;
 };
 
-const TRAIL = [[70, 206], [128, 196], [186, 182], [238, 164], [212, 142], [248, 122], [282, 106], [264, 86], [288, 68], [300, 46]];
 const STARS = Array.from({ length: 46 }, (_, i) => [(i * 137.500) % 1000 - 300, (i * 53.700) % 170 - 60, 0.7 + (i % 4) * 0.3]);
-const cloud = (x, y, k, d) => `<g transform="translate(${x} ${y}) scale(${k})"><g class="cloud" style="animation-duration:${d}s"><path d="M0 20a12 12 0 0 1 6-22 18 18 0 0 1 34-4 14 14 0 0 1 24 8 10 10 0 0 1 2 18z"/></g></g>`;
-const mountain = (top, goatHtml) => {
-  const [x, y] = TRAIL[top - 1];
-  return `<svg id="mt" viewBox="0 -40 400 270" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A mountain trail with ten camps. You have reached camp ${top}. Drag across to change the time of day.">
-<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="var(--top)"/><stop offset="1" stop-color="var(--low)"/></linearGradient><radialGradient id="glow"><stop stop-color="#ffd873" stop-opacity=".95"/><stop offset=".4" stop-color="#ff9b45" stop-opacity=".45"/><stop offset="1" stop-color="#ff7a35" stop-opacity="0"/></radialGradient><radialGradient id="halo"><stop stop-color="#fff6d0" stop-opacity=".9"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></radialGradient>
-<linearGradient id="beam" x1="0" x2="1"><stop stop-color="#fff3b8" stop-opacity=".75"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></linearGradient><clipPath id="mc"><path d="M130 235 Q205 150 262 92 L300 40 L336 88 Q372 140 460 235Z"/></clipPath></defs>
-<path fill="url(#sky)" d="M-1400-240h3200v480H-1400z"/>
-<g class="nt" style="opacity:var(--night)"><g class="tw">${STARS.filter((_, i) => i % 2).map(s => `<circle cx="${s[0]}" cy="${s[1]}" r="${s[2]}" fill="#fff"/>`).join('')}</g><g class="tw b">${STARS.filter((_, i) => i % 2 === 0).map(s => `<circle cx="${s[0]}" cy="${s[1]}" r="${s[2]}" fill="#dfe6ff"/>`).join('')}</g>
-<path class="aur" d="M-500 60C-250-40-60 90 120 10S520 40 900-20V40C600 90 380 40 160 78S-200 40-500 120Z" fill="#4fe0b0"/><path class="aur b" d="M-500 20C-200 70 0-30 200 30S560-10 900 40V70C600 30 400 90 190 62S-250 90-500 60Z" fill="#8f7bff"/><path class="shoot" d="M60-20l46 18" stroke="#fff" stroke-width="1.600" stroke-linecap="round"/></g>
-<g id="orb"><circle r="62" fill="url(#halo)"/><circle class="sun" r="24" fill="#fff4c4"/><g class="moon"><circle r="17" fill="#f3f0ff"/><circle cx="-5" cy="-4" r="3.500" fill="#d5cff0"/><circle cx="6" cy="4" r="2.500" fill="#d5cff0"/><circle cx="-1" cy="8" r="1.800" fill="#d5cff0"/></g></g>
-<g class="clouds" fill="#fff">${cloud(-120, 10, 1.1, 70)}${cloud(40, 44, 0.7, 95)}${cloud(330, -6, 0.9, 82)}</g>
-<path fill="var(--far)" d="M-1400 175H-400Q-200 120-60 160 T90 150 T230 140 T420 150 T800 130H1800V240H-1400z"/><path fill="var(--near)" d="M-1400 200H-400Q-160 150-20 185 T110 172 T240 190 T430 165 T800 185H1800V240H-1400z"/>
-<path d="M130 235 Q205 150 262 92 L300 40 L336 88 Q372 140 460 235Z" fill="var(--left)"/><g clip-path="url(#mc)"><path d="M300 40 L318 84 L306 118 L332 160 L318 240 H470 V40Z" fill="var(--right)"/><path d="M262 92 L286 124 L274 150 L300 200 L284 240 H318 L332 160 L306 118 L318 84 L300 40Z" fill="var(--right)" opacity=".28"/><path d="M300 34 L272 84 L284 78 L292 90 L302 76 L314 92 L322 82 L340 94Z" fill="var(--snowL)"/><path d="M300 34 L308 82 L314 92 L322 82 L344 98Z" fill="var(--snowR)"/></g>
-<path fill="var(--ground)" d="M-1400 218H-400Q-100 188 40 205 T190 196 T330 212 T800 200H1800V260H-1400z"/>
-${[[-210, 1.1], [-150, .8], [-60, 1], [8, .75], [372, .9], [420, 1.2], [500, .9], [560, 1.1]].map(([a, k]) => `<path transform="translate(${a} ${a < 100 ? 210 : 214}) scale(${k})" d="M0 0l-9 0 6-10h-4l5-9h-3l5-9 5 9h-3l5 9h-4l6 10z" fill="var(--ground)"/>`).join('')}
-<polyline points="${TRAIL.map(p => p.join()).join(' ')}" fill="none" stroke="#ffcf4a" stroke-width="2.500" stroke-dasharray="1 6" stroke-linecap="round"/>
-<g style="opacity:calc(.25 + var(--night) * .75)">${TRAIL.slice(0, top).map((p, i) => `<circle class="${i === top - 1 ? 'fl' : ''}" style="transform-origin:${p[0]}px ${p[1]}px" cx="${p[0]}" cy="${p[1] - 3}" r="${i === top - 1 ? 34 : 17}" fill="url(#glow)"/>`).join('')}</g>
-${TRAIL.map((p, i) => (i < top ? `<path transform="translate(${p[0]} ${p[1]})" d="M0-9c3 3 5 5 4 8a4 4 0 0 1-8 0c0-2 1-2 1.500-4 1 1 1.500 1 2.500-4z" fill="#ff8a2b" stroke="#1f1540" stroke-width=".8"/>` : `<circle cx="${p[0]}" cy="${p[1]}" r="3.500" fill="#a99be6" stroke="#1f1540" stroke-width="1.500"/>`)).join('')}
-<g transform="translate(300 40)"><path d="M0 0V-26" stroke="#1f1540" stroke-width="2" stroke-linecap="round"/><path class="flag" d="M1-26Q8-30 14-26T26-26V-15Q20-12 14-15T1-15Z" fill="${top >= 10 ? '#ffcf4a' : '#fff'}"/></g>
-<g id="hg" transform="translate(${x - 24} ${y - 33})">${goatHtml}</g></svg>`;
-};
 
 /* ---------- Nibble the goat ---------- */
 const GEAR = {
-  scarf: { name: 'Red scarf', cost: 30, slot: 'neck' }, beanie: { name: 'Beanie', cost: 40, slot: 'head' }, shades: { name: 'Sunglasses', cost: 60, slot: 'face' }, lamp: { name: 'Headlamp', cost: 80, slot: 'head', note: 'Lights up the mountain at night' },
+  scarf: { name: 'Red scarf', cost: 30, slot: 'neck' }, beanie: { name: 'Beanie', cost: 40, slot: 'head' }, shades: { name: 'Sunglasses', cost: 60, slot: 'face' }, lamp: { name: 'Headlamp', cost: 80, slot: 'head', note: 'Lights up the camp at night' },
   pack: { name: 'Backpack', cost: 100, slot: 'back' }, phones: { name: 'Headphones', cost: 120, slot: 'head' }, cape: { name: 'Hero cape', cost: 160, slot: 'back' }, wizard: { name: 'Wizard hat', cost: 200, slot: 'head' }, nerd: { name: 'Coder glasses', cost: 90, slot: 'face' }, crown: { name: 'Gold crown', cost: 400, slot: 'head' },
 };
 const WEAR = {
@@ -104,8 +83,10 @@ const fx = (() => {
 const sfx = (() => {
   let a, on = () => true;
   const note = (f, t, d = 0.14, type = 'triangle', v = 0.11, to) => { const o = a.createOscillator(), g = a.createGain(), s = a.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, s); if (to) o.frequency.exponentialRampToValueAtTime(to, s + d); g.gain.setValueAtTime(0.0001, s); g.gain.linearRampToValueAtTime(v, s + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, s + d); o.connect(g).connect(a.destination); o.start(s); o.stop(s + d + 0.02); };
+  /* A rumble: noise with the high part taken out */
+  const rumble = () => { const n = a.sampleRate * 2.4, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { v = v * 0.985 + (Math.random() * 2 - 1) * 0.015; d[i] = v * 9 * Math.exp(-i / n * 3.5) * Math.min(1, i / 2500); } const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = 190; g.gain.value = 0.5; s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime + 0.35); };
   const S = {
-    ok: n => { const k = 2 ** (Math.min(n || 0, 8) / 12); note(523 * k, 0); note(784 * k, 0.09, 0.2); }, no: () => note(220, 0, 0.28, 'sawtooth', 0.05, 130), tap: () => note(660, 0, 0.05, 'sine', 0.05), step: () => note(330, 0, 0.07, 'square', 0.025, 420),
+    thunder: rumble, ok: n => { const k = 2 ** (Math.min(n || 0, 8) / 12); note(523 * k, 0); note(784 * k, 0.09, 0.2); }, no: () => note(220, 0, 0.28, 'sawtooth', 0.05, 130), tap: () => note(660, 0, 0.05, 'sine', 0.05), step: () => note(330, 0, 0.07, 'square', 0.025, 420),
     up: () => [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.08, 0.2)), coin: () => { note(988, 0, 0.08, 'square', 0.035); note(1319, 0.07, 0.22, 'square', 0.035); }, win: () => [523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => note(f, i * 0.1, 0.22)), hit: () => note(180, 0, 0.18, 'square', 0.06, 60), squash: () => note(500, 0, 0.16, 'sawtooth', 0.05, 90), flip: () => note(440, 0, 0.06, 'sine', 0.06, 700),
   };
   const play = (n, x) => { try { if (!on()) return; a ||= new (window.AudioContext || window.webkitAudioContext)(); if (a.state === 'suspended') a.resume(); S[n](x); } catch {} };

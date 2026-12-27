@@ -145,8 +145,8 @@ const longest = () => { let best = 0, run = 0, prev = null; for (const k of Obje
 const nav = () => `<nav aria-label="Main">${[['home', 'Climb', peak], ['study', 'Study', book], ['games', 'Games', pad], ['progress', 'Progress', chart]].map(([k, n, i]) => `<button data-go="${k}" ${view === k ? 'aria-current="page"' : ''}>${i}${n}</button>`).join('')}</nav>`;
 const home = () => {
   const last = SUBJECTS[S.last] ? S.last : 'vars', got = IDS.filter(solved).length, st = streak(), top = Math.max(1, ...Object.keys(S.sub).map(maxOf)), [was, to] = peaks(), Q = quests();
-  return `<header class="hero" id="hero">${mountain(top, goat(hourNow() > 21.5 || hourNow() < 6 ? 'sleep' : 'idle', S.worn, 'mini').replace('<svg ', '<svg width="48" height="44" '))}<div class="wrap"><div><h1>Code Climb</h1><p>${got} of ${IDS.length} solved</p></div><div class="r"><span class="pill" title="Day streak">${flame}${st}<span class="sm wide">${st === 1 ? 'day' : 'days'}</span></span><span class="pill" title="Coins">${coin}${coins()}</span></div></div></header>
-<section class="next"><div class="wrap"><button class="gb" data-go="camp" aria-label="Visit Nibble's camp">${goat('idle', S.worn)}</button><div class="bub">${esc(chat())}</div><div class="cta"><button class="a" data-start="${last}">${S.n ? 'Keep climbing' : 'Start climbing'}<small>${esc(SUBJECTS[last].name)}, level ${lvOf(last)}</small></button><button class="b" data-start="mix">Mix it up</button></div></div></section>
+  return `<header class="hero night" id="hero" data-top="${top}">${cityOverlay(top, goat('idle', S.worn, 'mini').replace('<svg ', '<svg width="38" height="35" '))}<div class="wrap"><div><h1>Code Climb<i class="cur2"></i></h1><p>${got} of ${IDS.length} solved</p></div><div class="r"><span class="pill" title="Day streak">${flame}${st}<span class="sm wide">${st === 1 ? 'day' : 'days'}</span></span><span class="pill" title="Coins">${coin}${coins()}</span></div></div></header>
+<section class="next"><div class="wrap"><button class="gb" data-go="camp" aria-label="Visit Nibble's camp">${goat('idle', S.worn)}</button><div class="bub"><b>nibble@city:~$</b> <span id="say2">${esc(chat())}</span><i class="cur2"></i></div><div class="cta"><button class="a" data-start="${last}">${S.n ? 'Keep climbing' : 'Start climbing'}<small>${esc(SUBJECTS[last].name)}, level ${lvOf(last)}</small></button><button class="b" data-start="mix">Mix it up</button></div></div></section>
 <div class="wrap"><section class="alt"><div><b><span data-up="${S.m}">${S.m.toLocaleString()}</span> m climbed</b><span class="soft sm">${to ? `${(to[1] - S.m).toLocaleString()} m to ${to[0]}` : 'You have passed every peak'}</span></div><u><i style="transform:scaleX(${to ? (S.m - was[1]) / (to[1] - was[1]) : 1})"></i></u></section>
 <section class="grp qs"><div><h2>Today's quests</h2><span class="soft sm">${Q.every(q => q.ok) ? 'All done. New ones tomorrow.' : 'Finish all three for 2 hints and 30 coins'}</span></div>${Q.map(q => `<div class="qr ${q.ok ? 'ok' : ''}"><span class="ck">${q.ok ? '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-label="Done"><path d="m5 12 5 5 9-10"/></svg>' : ''}</span><span><b>${q.t}</b><u><i style="transform:scaleX(${q.n / q.of})"></i></u></span><span class="sm">${q.ok ? 'Done' : `${q.n}/${q.of}`}</span></div>`).join('')}${S.gift !== day() ? `<button class="qr giftb" data-do="gift"><span class="ck">${gift}</span><span><b>Open today's gift</b></span></button>` : ''}</section>
 ${GROUPS.map(g => `<section class="grp"><div><h2>${g.name}</h2><span class="soft sm">${g.note}</span></div><div class="cards">${g.subs.map(s => { const n = BANK[s].length, d = IDS.filter(i => ALL[i].s === s && solved(i)).length; return `<button class="card glow" style="--c:${g.color}" data-sub="${s}"><span class="m" aria-hidden="true">${esc(SUBJECTS[s].mark)}</span><span class="lv">Lv ${lvOf(s)}</span><b>${esc(SUBJECTS[s].name)}</b>${steps(lvOf(s))}<small>${d}/${n} solved</small></button>`; }).join('')}</div></section>`).join('')}</div>${nav()}`;
@@ -213,7 +213,8 @@ const draw = () => {
   const h = $('#hero'); if (h) scene(h); const sh = $('.site'); if (sh && L) { const [s, i, c] = L.at; sh.attachShadow({ mode: 'open' }).innerHTML = '<style>:host{color:#1f1540;font:16px/1.4 sans-serif}</style>' + LESSONS[s][i][1][c][3].html; }
   if ($('.stp')) showStep(); lines();
 };
-const turn = v => { L = null; view = v; const f = () => { app.classList.remove('in'); draw(); void app.offsetWidth; app.classList.add('in'); scrollTo(0, 0); }; f(); if (v === 'home') { countUp(); showParty(); } };
+const turn = v => { L = null; view = v; const f = () => { app.classList.remove('in'); draw(); void app.offsetWidth; app.classList.add('in'); scrollTo(0, 0); }; f(); if (v === 'home') { countUp(); typeOut(); showParty(); } };
+const typeOut = () => { const e = $('#say2'); if (!e || CALM()) return; const t = e.textContent, b = e.parentElement; b.style.minHeight = b.offsetHeight + 'px'; b.setAttribute('aria-label', t); let i = 0; const f = () => { if (!e.isConnected) return; i += 2; e.textContent = t.slice(0, i); if (i < t.length) setTimeout(f, 24); }; f(); };
 let tt; const toast = m => { $('.toast')?.remove(); $('#say').innerHTML = `<div class="toast">${esc(m)}</div>`; clearTimeout(tt); tt = setTimeout(() => { $('#say').innerHTML = ''; }, 2600); };
 
 /* ---------- altitude, coins, quests and badges ---------- */
@@ -250,7 +251,7 @@ const loot = (m, c) => (m || c ? `<div class="loot"><span><i>+<span data-up="${m
 const rope = () => { if (S.days[day()] || !S.ropes) return; for (let g = 1; g <= S.ropes + 1; g++) if (S.days[day(ago(g))] || S.saved[day(ago(g))]) { if (g > 1) { for (let i = 1; i < g; i++) S.saved[day(ago(i))] = 1; S.ropes -= g - 1; save(); if (!R && !L && !GM) draw(); toast('Your safety rope saved your streak!'); } return; } };
 const chat = () => {
   const h = new Date().getHours(), st = streak(), m = missed().length, next = peaks()[1], k = Math.floor(Date.now() / 36e5);
-  if (!S.n) return 'Hi, I\'m Nibble! Answer questions and we\'ll climb this mountain together. New to a topic? Try Study first.';
+  if (!S.n) return 'Hi, I\'m Nibble! Answer questions and we\'ll climb this tower to ROOT. New to a topic? Try Study first.';
   const a = [];
   if (!S.days[day()]) a.push(st > 1 ? `${st} days in a row! One question keeps it going.` : 'Good to see you! Shall we do a quick round?', 'One round takes a few minutes. Ready when you are.');
   if (next && next[1] - S.m < 150) a.push(`Only ${next[1] - S.m} m to ${next[0]}. I can see the top!`);
@@ -258,22 +259,23 @@ const chat = () => {
   if (S.trail < MAPS.length) a.push(`I need a guide for trail ${S.trail + 1}. Can you code me a path?`);
   if (Object.keys(S.boss).length < 4) a.push('There is a boss in Games. I\'ll be right behind you. Far behind you.');
   if (h >= 21 || h < 5) a.push('The camp fires look great at night. Don\'t stay up too late, though!');
-  a.push('Fun fact: half a byte is called a nibble. That\'s me!', 'Getting it wrong is fine. That\'s how the hints get into your head.', 'Drag across the sky to move the sun!');
+  a.push('Fun fact: half a byte is called a nibble. That\'s me!', 'Getting it wrong is fine. That\'s how the hints get into your head.', 'Drag across the city to aim the drone. Tap it for lightning!');
   return a[k % a.length];
 };
 const clean = (x, d = 0) => { if (typeof x === 'number') return Number.isFinite(x) ? x : 0; if (typeof x === 'boolean' || x === null) return x; if (typeof x === 'string') return x.replace(/[^\w: -]/g, '').slice(0, 40); if (Array.isArray(x)) return x.slice(0, 20).map(v => clean(v, d + 1)); if (typeof x === 'object' && d < 5) { const o = {}; for (const k in x) if (/^[\w: -]{1,40}$/.test(k) && k !== '__proto__') o[k] = clean(x[k], d + 1); return o; } return 0; };
 
-/* ---------- light on the mountain ---------- */
+/* ---------- light at the camp, and the city ---------- */
 let sky = null;
 const seen = window.IntersectionObserver && new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)));
 const scene = h => {
+  if (h.dataset.top) return city.mount(h);
   seen?.disconnect(); seen?.observe(h);
   setLight(h, sky ?? hourNow()); let x0 = null, from = 0, id;
   h.onpointerdown = e => { if (e.target.closest('.wrap button')) return; x0 = e.clientX; from = sky ?? hourNow(); clearTimeout(id); };
   h.onpointermove = e => { if (x0 === null) return; const dx = e.clientX - x0; if (Math.abs(dx) < 6) return; h.setPointerCapture?.(e.pointerId); sky = (from + dx / h.clientWidth * 16 + 24) % 24; setLight(h, sky); };
   h.onpointerup = h.onpointercancel = () => { x0 = null; };
 };
-setInterval(() => { const h = $('#hero'); if (h && sky === null) setLight(h, hourNow()); }, 60000);
+setInterval(() => { const h = $('#hero'); if (h && !h.dataset.top && sky === null) setLight(h, hourNow()); }, 60000);
 app.addEventListener('pointermove', e => { const g = e.target.closest?.('.glow'); if (!g || S.calm) return; const b = g.getBoundingClientRect(); g.style.setProperty('--px', e.clientX - b.left + 'px'); g.style.setProperty('--py', e.clientY - b.top + 'px'); }, { passive: true });
 
 /* ---------- watching code run ---------- */
