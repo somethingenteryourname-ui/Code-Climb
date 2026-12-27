@@ -1,62 +1,18 @@
-/* The look and feel: the light at Nibble's camp, the goat, sparks and sounds.
+/* The look and feel: Nibble the robot, sparks and sounds.
    The city on the home page is in city.js. */
 const CALM = () => matchMedia('(prefers-reduced-motion:reduce)').matches || document.documentElement.classList.contains('calm');
 
-/* ---------- light ----------
-   Each row is an hour and its colours. Times in between are blended. */
-const HOURS = [
-  // hour, sky top, sky low, far hills, near hills, mountain lit, mountain shade, ground, night 0-1
-  [0, '#0a0f35', '#2b2a72', '#2a2763', '#211c50', '#4a4796', '#1a1746', '#0b0923', 1],
-  [4.5, '#10144a', '#4b3a86', '#3a2f74', '#2b2360', '#56509f', '#1f1a50', '#0e0b2b', 1],
-  [6.5, '#5a4aa8', '#ff9d7a', '#c4627e', '#7f3f7a', '#8a6fd0', '#2b2168', '#1f1540', 0.35],
-  [8, '#ff8a5c', '#ffd76b', '#f27a6a', '#b8507a', '#6a50c4', '#2b1f66', '#1f1540', 0],
-  [11, '#47a6ff', '#c8ecff', '#6fb7c9', '#3f8f93', '#7a78dc', '#3a3590', '#173f4a', 0],
-  [15.5, '#4b9cf5', '#ffe7b0', '#79b0c0', '#458a94', '#8078da', '#393389', '#1b3a4c', 0],
-  [17.3, '#ff7d55', '#ffd76b', '#f27a6a', '#b8507a', '#6a50c4', '#2b1f66', '#1f1540', 0],
-  [18.6, '#54348f', '#ff7a62', '#a94474', '#6d3270', '#7a5cc4', '#281d60', '#1a1238', 0.4],
-  [20.3, '#151650', '#5a3f92', '#3d2f78', '#2c2462', '#544f9e', '#1d194c', '#0d0a28', 1],
-  [24, '#0a0f35', '#2b2a72', '#2a2763', '#211c50', '#4a4796', '#1a1746', '#0b0923', 1],
-];
-const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
-const lum = h => { const [r, g, b] = rgb(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-const hourNow = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
-const lightAt = h => {
-  h = (h + 24) % 24; const i = HOURS.findIndex(r => r[0] > h), a = HOURS[i - 1], b = HOURS[i], t = (h - a[0]) / (b[0] - a[0]);
-  const c = a.map((v, k) => (k === 0 ? h : k === 8 ? v + (b[8] - v) * t : mix(v, b[k], t)));
-  const day = h >= 6 && h < 19, p = day ? (h - 6) / 13 : ((h + 24 - 19) % 24) / 11;
-  /* The sun crosses from left to right, so the lit side of the mountain changes */
-  const x = 30 + p * 340, y = 150 - Math.sin(p * Math.PI) * 106, s = Math.max(0, Math.min(1, (x - 90) / 260)), white = lum(c[1]) < 0.23;
-  return { top: c[1], low: c[2], far: c[3], near: c[4], left: mix(c[5], c[6], s), right: mix(c[6], c[5], s), snowL: mix('#ffffff', c[6], 0.08 + s * 0.35), snowR: mix(c[6], '#ffffff', 0.65 + s * 0.3), ground: c[7], night: c[8], x, y, day, ink: white ? '#ffffff' : '#1f1540', side: s };
-};
-const setLight = (el, h) => {
-  const L = lightAt(h), s = el.style; for (const k of ['top', 'low', 'far', 'near', 'left', 'right', 'snowL', 'snowR', 'ground', 'night', 'ink']) s.setProperty('--' + k, L[k]);
-  el.classList.toggle('noon', L.night < 0.02); const orb = el.querySelector('#orb'); if (orb) { orb.setAttribute('transform', `translate(${L.x} ${L.y})`); orb.querySelector('.sun').style.opacity = L.day ? 1 : 0; orb.querySelector('.moon').style.opacity = L.day ? 0 : 1; }
-  /* Cards on the page cast their shadow away from the sun */
-  document.documentElement.style.setProperty('--cast', ((L.side - 0.5) * -9).toFixed(1) + 'px');
-  return L;
-};
-
-const STARS = Array.from({ length: 46 }, (_, i) => [(i * 137.500) % 1000 - 300, (i * 53.700) % 170 - 60, 0.7 + (i % 4) * 0.3]);
-
-/* ---------- Nibble the goat ---------- */
+/* ---------- Nibble the robot ----------
+   Modelled and rendered in Blender. Each item is its own see-through picture, made for every pose. */
 const GEAR = {
-  scarf: { name: 'Red scarf', cost: 30, slot: 'neck' }, beanie: { name: 'Beanie', cost: 40, slot: 'head' }, shades: { name: 'Sunglasses', cost: 60, slot: 'face' }, lamp: { name: 'Headlamp', cost: 80, slot: 'head', note: 'Lights up the camp at night' },
+  scarf: { name: 'Red scarf', cost: 30, slot: 'neck' }, beanie: { name: 'Beanie', cost: 40, slot: 'head' }, shades: { name: 'Sunglasses', cost: 60, slot: 'face' }, lamp: { name: 'Headlamp', cost: 80, slot: 'head', note: 'Bright enough for any dark alley' },
   pack: { name: 'Backpack', cost: 100, slot: 'back' }, phones: { name: 'Headphones', cost: 120, slot: 'head' }, cape: { name: 'Hero cape', cost: 160, slot: 'back' }, wizard: { name: 'Wizard hat', cost: 200, slot: 'head' }, nerd: { name: 'Coder glasses', cost: 90, slot: 'face' }, crown: { name: 'Gold crown', cost: 400, slot: 'head' },
 };
-const WEAR = {
-  scarf: '<path d="M66 50q12 10 25 6l2 8q-15 6-31-6z" fill="#e23b4e"/><path d="M70 58l-8 20 9 2 6-18z" fill="#b92538"/>', beanie: '<path d="M68 27q2-17 18-16 14 1 15 17z" fill="#2f9e8f"/><path d="M66 25q18-6 37 3l-1 6q-18-8-37-3z" fill="#ffcf4a"/><circle cx="85" cy="9" r="5" fill="#ffcf4a"/>',
-  shades: '<path d="M80 33h13l-1 8q-6 5-11-1zM97 34h9l-2 7q-5 3-7-2zM72 33h34v3H72z" fill="#1f1540"/><path d="M83 35l5 0-4 5z" fill="#8fe3ff"/>', nerd: '<g fill="#ffffff55" stroke="#1f1540" stroke-width="2.500"><circle cx="88" cy="38" r="7"/><circle cx="102" cy="39" r="5"/><path d="M95 38h2M81 37l-8-2" fill="none"/></g>',
-  lamp: '<path d="M67 27q17-8 35 2l-1 5q-17-8-34-2z" fill="#3b3560"/><rect x="92" y="21" width="11" height="10" rx="3" fill="#ffcf4a" stroke="#1f1540" stroke-width="1.500"/><path class="beam" d="M103 26L240-6V84z" fill="url(#beam)"/>',
-  pack: '<path d="M24 38q-2-18 16-18 16 0 16 18v12H24z" fill="#e8780c"/><rect x="29" y="34" width="20" height="12" rx="3" fill="#ffb35c"/><path d="M52 28q14 8 12 30" fill="none" stroke="#a8500a" stroke-width="4"/>', cape: '<path class="cape" d="M68 44Q40 34 6 44q8 16-2 40 34-2 56-24z" fill="#c4265f"/>',
-  phones: '<path d="M70 38q-2-24 16-25 16 1 16 22" fill="none" stroke="#1f1540" stroke-width="4"/><rect x="66" y="32" width="11" height="16" rx="5" fill="#2f55e0"/>', wizard: '<path d="M64 27Q84 18 107 30L92 24Q96 4 78-8 80 8 73 23z" fill="#4a37a0"/><path d="M64 27q21-9 43 3l-1 5q-21-11-43-3z" fill="#7a5cc4"/><path d="M83 8l1.500 3.500 3.500.300-2.700 2.300.900 3.600-3.200-2-3.200 2 .900-3.600L78 11.800l3.500-.300z" fill="#ffcf4a"/>',
-  crown: '<path d="M69 27l-2-17 9 7 7-12 8 12 9-6-1 18q-15-6-30-2z" fill="#ffcf4a" stroke="#b67900" stroke-width="1.500"/><circle cx="84" cy="19" r="2.500" fill="#e23b4e"/>',
-};
-const goat = (mood = 'idle', worn = {}, cls = '') => {
-  const on = Object.values(worn).filter(g => WEAR[g]), back = on.filter(g => GEAR[g].slot === 'back'), front = on.filter(g => GEAR[g].slot !== 'back');
-  const eye = mood === 'happy' ? '<path d="M83 40q5-7 10 0" fill="none" stroke="#1f1540" stroke-width="3" stroke-linecap="round"/>' : mood === 'sleep' ? '<path d="M83 38q5 5 10 0" fill="none" stroke="#1f1540" stroke-width="3" stroke-linecap="round"/>' : `<g class="eye"><ellipse cx="88" cy="38" rx="4.500" ry="5.500" fill="#1f1540"/><circle cx="90" cy="36" r="1.700" fill="#fff"/></g>${mood === 'sad' ? '<path d="M82 31l9-3" stroke="#1f1540" stroke-width="2.500" stroke-linecap="round"/>' : ''}`;
-  return `<svg class="goat ${mood} ${cls}" viewBox="-6 -10 130 118" aria-hidden="true"><g class="hop"><g fill="#cfc4e6"><rect x="34" y="72" width="9" height="28" rx="4"/><rect x="62" y="72" width="9" height="28" rx="4"/></g><path class="tail" d="M24 54q-14-4-14-16 10 2 18 10z" fill="#fff"/>${back.includes('cape') ? WEAR.cape : ''}
-<path d="M22 58Q22 38 46 40q16 0 24-8l18 26q-4 22-12 24-4 5-9 0-5 6-10 0-5 6-10 0-5 6-10 0-5 4-9-1-6-9-6-23z" fill="#fff"/><path d="M22 58q0 14 6 23 4 5 9 1 5 6 10 0 5 6 10 0 5 6 10 0 5 5 9 0 5-2 8-12-28 14-62-12z" fill="#ddd3ef"/><g fill="#fff"><rect x="26" y="74" width="10" height="28" rx="4"/><rect x="70" y="74" width="10" height="28" rx="4"/></g><path d="M26 95h10v6q-5 3-10 0zM70 95h10v6q-5 3-10 0zM34 94h9v6h-9zM62 94h9v6h-9z" fill="#4a3f6b"/>${back.includes('pack') ? WEAR.pack : ''}
-<g class="head"><path d="M78 24Q72 2 52 4q12 6 14 24z" fill="#b98a4e"/><path d="M78 24Q72 4 52 4q14 2 19 22z" fill="#8a6230"/><path class="ear" d="M72 32Q58 28 54 38q10 6 20 0z" fill="#ffc9d4"/><path d="M96 58q8 2 6 16-8-2-12-14z" fill="#ddd3ef"/><path d="M68 40Q68 22 86 22q14 0 16 14 12 4 12 14 0 10-16 10-30 4-30-20z" fill="#fff"/><path d="M96 60q18 0 18-10 0-6-4-9 0 14-22 16z" fill="#ddd3ef"/><ellipse cx="109" cy="46" rx="2.500" ry="2" fill="#e08a9c"/><path d="M100 53q5 2 9-1" fill="none" stroke="#1f1540" stroke-width="2" stroke-linecap="round"/><circle cx="82" cy="49" r="4" fill="#ffc9d4"/>${eye}${front.map(g => WEAR[g]).join('')}</g></g>${mood === 'sleep' ? '<text class="zz" x="104" y="14" font-size="16" font-weight="900" fill="currentColor">z</text>' : ''}</svg>`;
+const FACE = { idle: '<rect class="eye" x="20" y="19" width="15" height="25" rx="4"/><rect class="eye" x="61" y="19" width="15" height="25" rx="4"/><path d="M41 53h14" class="ln"/>', happy: '<path d="M18 38l10-13 10 13M58 38l10-13 10 13" class="ln"/><path d="M36 50q12 12 24 0" class="ln"/>', sad: '<path d="M20 26l16 6M76 26l-16 6" class="ln"/><rect class="eye" x="23" y="35" width="11" height="9" rx="3"/><rect class="eye" x="62" y="35" width="11" height="9" rx="3"/><path d="M38 57q10-7 20 0" class="ln"/>' };
+const FACE_AT = { idle: '1.145 -.047 0 1.247 158.359 162.035', happy: '1.145 -.047 0 1.247 158.359 162.035', sad: '1.145 -.047 -.080 1.216 160.727 171.189' };
+const bot = (mood = 'idle', worn = {}, cls = '') => {
+  const on = ['back', 'neck', 'face', 'head'].map(s => worn[s]).filter(g => GEAR[g]), pic = n => `<img src="img/${n}_${mood}.webp" alt="" draggable="false">`;
+  return `<span class="bot ${mood} ${cls}" aria-hidden="true"><span class="hop">${pic('bot')}<svg viewBox="0 0 336 458"><g transform="matrix(${FACE_AT[mood]})"><g class="halo">${FACE[mood]}</g>${FACE[mood]}</g></svg>${on.map(pic).join('')}</span></span>`;
 };
 
 /* ---------- sparks and confetti: one canvas, asleep when nothing moves ---------- */

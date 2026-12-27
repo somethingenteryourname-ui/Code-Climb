@@ -1,0 +1,3 @@
+blender/out/*
+!blender/out/.gitkeep
+__pycache__/

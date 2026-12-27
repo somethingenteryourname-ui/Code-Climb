@@ -3,7 +3,7 @@
 const heart = f => `<svg class="ht ${f ? '' : 'off'}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C4 15 2 11 2 7.500A5.300 5.300 0 0 1 12 5a5.300 5.300 0 0 1 10 2.500C22 11 20 15 12 21Z"/></svg>`;
 const hearts = (n, of = 3) => `<span role="img" aria-label="${n} lives left">${Array.from({ length: of }, (_, i) => heart(i < n)).join('')}</span>`;
 
-/* ---------- Goat Trail: maps. S = start, F = flag, # = rock. dir: 0 east, 1 south, 2 west, 3 north.
+/* ---------- Robot Run: maps. S = start, F = flag, # = rock. dir: 0 east, 1 south, 2 west, 3 north.
    sol is one answer, used by the tests: m move, l left, r right, f3[..] repeat, w[..] while, k[..] if rock */
 const MAPS = [
   { map: ['S..F'], dir: 0, max: 3, cmd: 'm', tip: '`move()` takes one step forward. Use it to reach the flag.', sol: 'mmm' },
@@ -39,9 +39,9 @@ function* walk(nodes, w) {
 }
 const fromSol = s => { const o = []; let d = 0; for (let i = 0; i < s.length; i++) { const c = s[i]; if (c === ']') d--; else if (c === '[') d++; else if (c === 'f') o.push({ c, d, n: +s[++i] }); else o.push({ c, d }); } return o; };
 
-const goatTrail = (root, G) => {
+const robotRun = (root, G) => {
   const { S } = G, done = () => S.trail || 0; let lv = Math.min(done(), MAPS.length - 1), prog = [], depth = 0, busy = false, dead = false, msg = '', kind = '';
-  const top = () => '<svg viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="24" cy="30" rx="18" ry="13" fill="#fff"/><path d="M8 30q-8-3-7 3 4 2 7 0z" fill="#ddd3ef"/><ellipse cx="44" cy="30" rx="11" ry="9" fill="#fff"/><ellipse cx="53" cy="30" rx="4" ry="5" fill="#ffc9d4"/><path d="M42 23Q36 10 24 14q10 2 12 12zM42 37Q36 50 24 46q10-2 12-12z" fill="#8a6230"/><circle cx="48" cy="25.500" r="1.800" fill="#1f1540"/><circle cx="48" cy="34.500" r="1.800" fill="#1f1540"/></svg>';
+  const top = () => '<img src="img/top.webp" alt=""><i class="ptr"></i>';
   const draw = () => {
     const m = MAPS[lv], w = world(m), W = m.map[0].length, H = m.map.length, c = m.cmd;
     root.innerHTML = `<div class="chips" role="group" aria-label="Level">${MAPS.map((_, i) => `<button data-lv="${i}" ${i > done() ? 'disabled' : ''} class="${i === lv ? 'on' : i < done() ? 'did' : ''}">${i + 1}</button>`).join('')}</div>
@@ -49,7 +49,7 @@ const goatTrail = (root, G) => {
 <p class="say ${kind}" aria-live="polite">${msg}</p><div class="prog"><div class="ph"><b>Your code</b><span>${prog.length} of ${m.max} lines</span></div>${prog.length ? prog.map((x, i) => `<button class="pl" data-line="${i}" style="padding-left:${12 + x.d * 26}px" ${x.c === 'f' ? `aria-label="Repeat ${x.n} times. Tap to change."` : 'tabindex="-1"'}><span>${G.paint(x.c === 'f' ? LINE.f(x.n) : LINE[x.c], 'py')}</span>${x.c === 'f' ? '<em>tap</em>' : ''}</button>`).join('') : '<p>Tap the commands to write your code</p>'}${prog.length && prog.length < m.max ? `<div class="cur" style="margin-left:${12 + depth * 26}px"></div>` : ''}</div>
 <div class="cmds">${[...c].map(x => `<button data-c="${x}" ${prog.length >= m.max ? 'disabled' : ''}><code>${x === 'f' ? 'for … in range' : x === 'w' ? 'while not at_flag' : x === 'k' ? 'if rock_ahead' : LINE[x]}</code></button>`).join('')}</div>
 <div class="acts"><button data-a="undo" ${prog.length ? '' : 'disabled'}>Undo</button><button data-a="out" ${depth ? '' : 'disabled'}>Close block</button><button data-a="clear" ${prog.length ? '' : 'disabled'}>Clear</button><button class="go" data-a="run" ${prog.length ? '' : 'disabled'}>Run</button></div>`;
-    G.head(`Trail ${lv + 1}`); const c2 = root.querySelector('.chips'); c2.scrollLeft = c2.querySelector('.on').offsetLeft - c2.clientWidth / 2;
+    G.head(`Level ${lv + 1}`); const c2 = root.querySelector('.chips'); c2.scrollLeft = c2.querySelector('.on').offsetLeft - c2.clientWidth / 2;
   };
   const run = async () => {
     busy = true; const m = MAPS[lv], w = world(m), tok = root.querySelector('.tok'), sp = tok.firstChild, wait = ms => new Promise(r => setTimeout(r, ms)); let rot = w.d * 90, n = 0, res = '';
@@ -60,12 +60,12 @@ const goatTrail = (root, G) => {
       if (dead) return; if (++n > 260) { res = 'It would go on forever. Something in the loop has to get Nibble closer.'; break; }
       root.querySelectorAll('.pl').forEach((e, i) => e.classList.toggle('now', i === s.i));
       if (s.bad) { tok.classList.add('bonk'); G.sfx('no'); res = `Bonk! Line ${s.i + 1} walked into a rock.`; await wait(500); break; }
-      if (s.move) { tok.style.transform = `translate(${w.x * 100}%,${w.y * 100}%)`; sp.firstChild.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.250)' }, { transform: 'scale(1)' }], { duration: CALM() ? 0 : 240 }); G.sfx('step'); }
+      if (s.move) { tok.style.transform = `translate(${w.x * 100}%,${w.y * 100}%)`; sp.querySelector('img').animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.250)' }, { transform: 'scale(1)' }], { duration: CALM() ? 0 : 240 }); G.sfx('step'); }
       if (s.turn) { rot += s.turn * 90; sp.style.transform = `rotate(${rot}deg)`; }
       await wait(s.move || s.turn ? (n > 40 ? 130 : 270) : 90);
     }
     if (dead) return; busy = false;
-    if (w.x === w.fx && w.y === w.fy) { const first = lv >= done(); if (first) S.trail = lv + 1; fx.at(tok); G.did(); return G.over({ win: true, title: `Trail ${lv + 1} done`, text: `You wrote ${prog.length} ${prog.length === 1 ? 'line' : 'lines'} of Python.`, code: prog.map(x => '    '.repeat(x.d) + (x.c === 'f' ? LINE.f(x.n) : LINE[x.c])).join('\n'), m: first ? 40 : 8, coins: first ? 10 : 1, again: lv + 1 < MAPS.length ? 'Next trail' : 'Play again' }); }
+    if (w.x === w.fx && w.y === w.fy) { const first = lv >= done(); if (first) S.trail = lv + 1; fx.at(tok); G.did(); return G.over({ win: true, title: `Level ${lv + 1} done`, text: `You wrote ${prog.length} ${prog.length === 1 ? 'line' : 'lines'} of Python.`, code: prog.map(x => '    '.repeat(x.d) + (x.c === 'f' ? LINE.f(x.n) : LINE[x.c])).join('\n'), m: first ? 40 : 8, coins: first ? 10 : 1, again: lv + 1 < MAPS.length ? 'Next level' : 'Play again' }); }
     msg = res || 'Nibble stopped before the flag. Change your code and try again.'; kind = 'x'; draw();
   };
   root.onclick = e => {
@@ -167,20 +167,20 @@ const boss = (root, G) => {
   const choose = () => { G.head('Pick a boss'); root.innerHTML = `<p class="tip">Each boss asks questions from one group of subjects. Right answers hit it. Three mistakes and it wins.</p><div class="bl">${BOSSES.map((x, i) => `<button data-b="${i}" class="glow" style="--c:var(--g${i + 1})">${bossArt(x)}<span><b>${x.name}</b><small>${x.from}</small>${G.S.boss?.[x.id] ? '<small class="won">Beaten</small>' : ''}</span></button>`).join('')}</div>`; };
   const ask = () => { const subs = GROUPS[BOSSES.indexOf(b)].subs; let k = 0; res = null; hurt = ''; do { const s = pick(subs), pool = BANK[s].filter(r => r[1] === 'm' && Math.abs(r[0] - l) <= 1); if (pool.length && Math.random() < 0.6) { const r = pick(pool); q = { s, l: r[0], q: r[2], code: r[3] || '', ans: r[4][0], opts: shuffle(r[4]), why: r[6], run: r[2] === PRINT }; } else { const m = makeQuestion(s, l); q = { ...m, code: m.code || '', opts: shuffle(m.opts) }; } } while ((used.includes(q.q + q.code) || q.k === 't') && k++ < 30); used.push(q.q + q.code); draw(); };
   const draw = () => {
-    G.head(`Level ${l}`); root.innerHTML = `<div class="arena" style="--c:var(--g${BOSSES.indexOf(b) + 1})"><div class="hpw"><b>${b.name}</b><div class="hp"><i style="width:${hp}%"></i></div></div>${bossArt(b, hurt)}${goat(res ? (res.ok ? 'happy' : 'sad') : 'idle', G.S.worn, 'me')}<span class="mylife">${hearts(life)}</span>${used.length === 1 && !res ? `<span class="taunt">${b.say}</span>` : ''}</div>
+    G.head(`Level ${l}`); root.innerHTML = `<div class="arena" style="--c:var(--g${BOSSES.indexOf(b) + 1})"><div class="hpw"><b>${b.name}</b><div class="hp"><i style="width:${hp}%"></i></div></div>${bossArt(b, hurt)}${bot(res ? (res.ok ? 'happy' : 'sad') : 'idle', G.S.worn, 'me')}<span class="mylife">${hearts(life)}</span>${used.length === 1 && !res ? `<span class="taunt">${b.say}</span>` : ''}</div>
 <h2 class="q">${G.rich(q.q)}</h2>${G.pre(q.code, q.s)}<div class="opts">${q.opts.map((o, i) => `<button class="opt ${q.run ? 'mono' : ''} ${res ? (o === q.ans ? 'good' : o === res.o ? 'wrong' : '') : ''}" data-o="${i}" ${res ? 'disabled' : ''}><span>${q.run ? G.esc(o) : G.rich(o)}</span></button>`).join('')}</div>${res ? `<div class="fb ${res.ok ? 'y' : 'x'}"><h3>${res.ok ? `Hit for ${res.dmg}!` : 'It hit you back'}</h3><p>${G.rich(q.why)}</p></div><button class="go wide" data-n>${hp <= 0 || life < 1 ? 'Finish' : 'Next attack'}</button>` : ''}`;
   };
   root.onclick = e => {
     const t = e.target.closest('button'); if (!t || dead) return; const d = t.dataset;
     if (d.b) { b = BOSSES[d.b]; hp = 100; life = 3; run = 0; used = []; const g = GROUPS[d.b].subs; l = Math.max(1, Math.round(g.reduce((a, s) => a + G.level(s), 0) / g.length)); return ask(); }
-    if ('n' in d) { if (hp > 0 && life > 0) { ask(); return scrollTo(0, 0); } G.did(); const win = hp <= 0, first = win && !G.S.boss?.[b.id]; if (win) (G.S.boss ||= {})[b.id] = (G.S.boss[b.id] || 0) + 1; return G.over({ win, title: win ? `${b.name} is beaten!` : `${b.name} wins this time`, text: win ? 'Nibble does a victory hop.' : `It had ${hp}% health left. Study up and try again.`, m: win ? (first ? 150 : 60) : Math.round((100 - hp) / 4), coins: win ? (first ? 50 : 12) : 2 }); }
+    if ('n' in d) { if (hp > 0 && life > 0) { ask(); return scrollTo(0, 0); } G.did(); const win = hp <= 0, first = win && !G.S.boss?.[b.id]; if (win) (G.S.boss ||= {})[b.id] = (G.S.boss[b.id] || 0) + 1; return G.over({ win, title: win ? `${b.name} is beaten!` : `${b.name} wins this time`, text: win ? 'Nibble does a victory dance.' : `It had ${hp}% health left. Study up and try again.`, m: win ? (first ? 150 : 60) : Math.round((100 - hp) / 4), coins: win ? (first ? 50 : 12) : 2 }); }
     if (!res) { const o = q.opts[d.o], ok = o === q.ans; if (ok) { run++; const dmg = 12 + Math.min(4, run) * 2; hp = Math.max(0, hp - dmg); l = Math.min(10, l + (run % 2 === 0 ? 1 : 0)); res = { ok, o, dmg }; hurt = 'hurt'; G.sfx('hit'); } else { run = 0; life--; l = Math.max(1, l - 1); res = { ok, o }; hurt = 'atk'; G.sfx('no'); } draw(); if (ok) fx.at(root.querySelector('.boss'), undefined, 40, 420); root.querySelector('[data-n]').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   };
   choose(); return () => { dead = true; };
 };
 
 const GAMES = {
-  trail: { name: 'Goat Trail', what: 'Write Python to guide Nibble to the flag', learn: 'Order, loops and conditions', color: '#0a7871', play: goatTrail, art: '<path d="M6 74V56h22V38h22V20h24v54z" fill="#25b09f"/><path d="M6 56h22V38h22V20h24" fill="none" stroke="#ffcf4a" stroke-width="4" stroke-dasharray="1 8" stroke-linecap="round"/><path d="M64 20V2" stroke="#fff" stroke-width="3"/><path class="flag" d="M65 2h14v10H65z" fill="#fff"/>' },
+  trail: { name: 'Robot Run', what: 'Write Python to guide Nibble to the flag', learn: 'Order, loops and conditions', color: '#0a7871', play: robotRun, art: '<path d="M6 74V56h22V38h22V20h24v54z" fill="#25b09f"/><path d="M6 56h22V38h22V20h24" fill="none" stroke="#ffcf4a" stroke-width="4" stroke-dasharray="1 8" stroke-linecap="round"/><path d="M64 20V2" stroke="#fff" stroke-width="3"/><path class="flag" d="M65 2h14v10H65z" fill="#fff"/>' },
   boss: { name: 'Boss battles', what: 'Answer questions to beat four bosses', learn: 'Everything you\'ve practised', color: '#2b1f63', play: boss, art: '<g transform="scale(.42) translate(0 10)">' + BOSSES[1].art + '</g>' },
   bugs: { name: 'Bug Squash', what: 'Find the broken line before time runs out', learn: 'Spotting mistakes', color: '#c4265f', play: bugSquash, art: '<g transform="translate(6 2) scale(1.900)">' + bugArt.replace(/<\/?svg[^>]*>/g, '').replace(/#e23b4e/, '#ffcf4a') + '</g>' },
   drop: { name: 'Type Drop', what: 'Sort falling values by their type', learn: 'int, float, str and bool', color: '#2f55e0', play: typeDrop, art: '<g font-family="JetBrains Mono,monospace" font-weight="700" font-size="13" text-anchor="middle"><rect x="4" y="6" width="34" height="22" rx="6" fill="#ffcf4a"/><text x="21" y="22" fill="#1f1540">42</text><rect x="40" y="28" width="38" height="22" rx="6" fill="#fff"/><text x="59" y="44" fill="#1f1540">"hi"</text><rect x="10" y="54" width="42" height="22" rx="6" fill="#ff9fb8"/><text x="31" y="70" fill="#1f1540">True</text></g>' },
