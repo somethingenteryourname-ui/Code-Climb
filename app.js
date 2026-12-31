@@ -16,7 +16,7 @@ const flame = I('<path d="M13 2c1 4-5 6-5 11a4 4 0 0 0 1 3c-3-1-4-3-4-5-4 6 1 12
   book = I('<path d="M3 4q5-2 8 1v15q-3-3-8-1zM21 4q-5-2-8 1v15q3-3 8-1z"/>'), pad = I('<path d="M7 6h10a6 6 0 0 1 5.500 8l-1 4a2.500 2.500 0 0 1-4.500 1l-2-3H9l-2 3a2.500 2.500 0 0 1-4.500-1l-1-4A6 6 0 0 1 7 6Zm0 3v2H5v2h2v2h2v-2h2v-2H9V9zm9 0v2h2V9zm-2 3v2h2v-2z" fill-rule="evenodd"/>'),
   bolt = I('<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>', '#ffb52e'), aa = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 7.500 6h2L14 18M4.600 14h7.800" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18.200" cy="14.700" r="3" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M21.300 11.500V18" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg>',
   coin = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffcf4a" stroke="#b67900" stroke-width="1.500"/><path d="m9 8-4 4 4 4M15 8l4 4-4 4" fill="none" stroke="#8a5a00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  peak = I('<path d="M1 21 9 6l4 7 3-4 7 12z"/>'), chart = I('<path d="M3 12h4v9H3zM10 4h4v17h-4zM17 8h4v13h-4z"/>');
+  wrench = I('<path d="M21.500 7.200a5.800 5.800 0 0 1-7.700 6.300l-6.700 6.900a2.500 2.500 0 0 1-3.600-3.600l6.900-6.700A5.800 5.800 0 0 1 16.800 2.500L13.400 6l.9 3.700 3.700.9z"/>'), peak = I('<path d="M1 21 9 6l4 7 3-4 7 12z"/>'), chart = I('<path d="M3 12h4v9H3zM10 4h4v17h-4zM17 8h4v13h-4z"/>');
 
 /* ---------- question bank ---------- */
 const ALL = {};
@@ -33,7 +33,7 @@ const bankQ = id => {
 
 /* ---------- saved progress ---------- */
 const fresh = (epoch = 0) => ({ v: 1, epoch, at: 0, q: {}, sub: {}, hints: 10, skips: 5, used: 0, skipped: 0, right: 0, n: 0, days: {}, gift: '', lv: {}, last: '',
-  m: 0, got: 0, spent: 0, owned: {}, worn: {}, les: {}, skipLes: {}, quest: null, badges: {}, boss: {}, trail: 0, best: {}, games: 0, ropes: 0, saved: {}, calm: false, quiet: false, runBest: 0, vox: {}, boost: {} });
+  m: 0, got: 0, spent: 0, owned: {}, worn: {}, les: {}, skipLes: {}, quest: null, badges: {}, boss: {}, trail: 0, best: {}, games: 0, ropes: 0, saved: {}, calm: false, quiet: false, runBest: 0, vox: {}, boost: {}, proj: {}, ch: {}, chl: 1, fix: {}, pad: '' });
 /* Saves from the first version have no metres or coins, so work them out from the right answers */
 const full = o => ({ ...fresh(), ...(o.m === undefined ? { m: (o.right || 0) * 10, got: (o.right || 0) * 2 } : {}), ...o });
 let S = fresh();
@@ -44,7 +44,7 @@ const merge = (a, b) => {
   const m = JSON.parse(JSON.stringify({ ...fresh(), ...(a.at >= b.at ? a : b) })), far = (x = {}, y = {}, score) => { const o = { ...x }; for (const k in y) if (!o[k] || score(y[k]) > score(o[k])) o[k] = y[k]; return o; };
   m.q = far(a.q, b.q, r => r.r + r.w); m.sub = far(a.sub, b.sub, r => r.n); m.days = far(a.days, b.days, r => r); m.lv = far(a.lv, b.lv, r => r[0] + r[1]);
   for (const k of ['les', 'skipLes', 'owned', 'badges', 'saved', 'boss']) m[k] = far(a[k], b[k], r => +r); if (!Object.keys(m.worn).length) m.worn = Object.keys(a.worn).length ? a.worn : b.worn;
-  m.vox = far(a.vox, b.vox, r => r[0]);
+  m.vox = far(a.vox, b.vox, r => r[0]); m.proj = far(a.proj, b.proj, r => (r.best || 0) * 1e14 + (r.at || 0)); m.ch = far(a.ch, b.ch, r => r.d || 0); m.fix = far(a.fix, b.fix, r => r); if (!m.pad) m.pad = a.pad || b.pad;
   for (const k in { ...a.best, ...b.best }) m.best[k] = k === 'memory' ? Math.min(a.best[k] ?? 1e9, b.best[k] ?? 1e9) : Math.max(a.best[k] ?? 0, b.best[k] ?? 0);
   for (const k of ['used', 'skipped', 'right', 'n', 'm', 'got', 'spent', 'trail', 'games', 'runBest']) m[k] = Math.max(a[k], b[k]);
   m.gift = a.gift > b.gift ? a.gift : b.gift;
@@ -65,8 +65,8 @@ const pull = async d => { const s = await d.get(); if (s.metadata?.fromCache) re
     const d = db.doc('data/users/' + id + '/progress');
     for (let i = 0; i < 4 && !doc; i++) { if (await pull(d)) doc = d; else await new Promise(r => setTimeout(r, 1500)); }
     if (!doc) return;
-    if (S.n) push(); if (!R) draw(); rope();
-    document.addEventListener('visibilitychange', async () => { if (!document.hidden && !R) try { await pull(doc); if (!R) draw(); } catch {} });
+    if (S.n || S.pad || Object.keys(S.proj).length) push(); if (!R && !shop.W) draw(); rope();
+    document.addEventListener('visibilitychange', async () => { if (!document.hidden && !R) try { await pull(doc); if (!R && !shop.W) draw(); } catch {} });
   } catch {}
 })();
 
@@ -100,7 +100,7 @@ let warm = false, R = null, L = null, GM = null, T = null, fresh_ = false, view 
 const LEN = 10;
 const start = (mode, sure) => {
   if (SUBJECTS[mode] && !sure) { const i = lessonOf(lvOf(mode)); if (!S.les[mode + i] && !S.skipLes[mode + i]) return before(mode, i); }
-  L = null; if (GM) stopGame();
+  L = null; shop.close(); if (GM) stopGame();
   R = { mode, log: [], run: 0, miss: 0, best: 0, seen: [], from: 0, done: false, m: 0, coins: 0 };
   if (mode === 'miss') { R.list = shuffle(missed()).slice(0, LEN); if (!R.list.length) { R = null; return; } }
   R.len = R.list ? R.list.length : LEN; if (mode !== 'miss') { S.last = mode; }
@@ -160,7 +160,7 @@ const pre = (code, s) => (code ? `<pre tabindex="0"><code>${paint(code, SUBJECTS
 const steps = (l, now) => '<span class="steps" aria-hidden="true">' + NAMES.map((_, i) => `<i style="height:${28 + i * 8}%" class="${i < l ? 'on' : ''} ${now && i === l - 1 ? 'now' : ''}"></i>`).join('') + '</span>';
 const streak = () => { let n = 0, i = S.days[day()] ? 0 : 1; for (;; i++) { const k = day(ago(i)); if (S.days[k]) n++; else if (!S.saved[k]) break; } return n; };
 const longest = () => { let best = 0, run = 0, prev = null; for (const k of Object.keys({ ...S.days, ...S.saved }).sort()) { const [y, m, d] = k.split('-').map(Number), t = Date.UTC(y, m - 1, d) / 864e5; if (prev === null || t - prev !== 1) run = 0; if (S.days[k]) run++; prev = t; best = Math.max(best, run); } return best; };
-const nav = () => `<nav aria-label="Main">${[['home', 'Climb', peak], ['study', 'Study', book], ['vocab', 'Vocab', aa], ['games', 'Games', pad], ['progress', 'Progress', chart]].map(([k, n, i]) => `<button data-go="${k}" ${view === k ? 'aria-current="page"' : ''}>${i}${n}</button>`).join('')}</nav>`;
+const nav = () => `<nav aria-label="Main">${[['home', 'Climb', peak], ['study', 'Study', book], ['build', 'Build', wrench], ['vocab', 'Vocab', aa], ['games', 'Games', pad], ['progress', 'Progress', chart]].map(([k, n, i]) => `<button data-go="${k}" ${view === k ? 'aria-current="page"' : ''}>${i}${n}</button>`).join('')}</nav>`;
 const home = () => {
   const last = SUBJECTS[S.last] ? S.last : 'vars', got = IDS.filter(solved).length, st = streak(), top = Math.max(1, ...Object.keys(S.sub).map(maxOf)), [was, to] = peaks(), Q = quests();
   return `<header class="hero night" id="hero" data-top="${top}">${cityOverlay(top, bot('idle', S.worn, 'mini'))}<div class="wrap"><div><h1>Code Climb<i class="cur2"></i></h1><p>${got} of ${IDS.length} solved</p></div><div class="r"><span class="pill" title="Day streak">${flame}${st}<span class="sm wide">${st === 1 ? 'day' : 'days'}</span></span><span class="pill" title="Coins">${coin}${coins()}</span></div></div></header>
@@ -168,6 +168,7 @@ const home = () => {
 <div class="wrap"><section class="alt"><div><b><span data-up="${S.m}">${S.m.toLocaleString()}</span> m climbed</b><span class="soft sm">${to ? `${(to[1] - S.m).toLocaleString()} m to ${to[0]}` : 'You have passed every peak'}</span></div><u><i style="transform:scaleX(${to ? (S.m - was[1]) / (to[1] - was[1]) : 1})"></i></u></section>
 <section class="grp qs"><div><h2>Today's quests</h2><span class="soft sm">${Q.every(q => q.ok) ? 'All done. New ones tomorrow.' : 'Finish all three for 2 hints and 30 coins'}</span></div>${Q.map(q => `<div class="qr ${q.ok ? 'ok' : ''}"><span class="ck">${q.ok ? '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-label="Done"><path d="m5 12 5 5 9-10"/></svg>' : ''}</span><span><b>${q.t}</b><u><i style="transform:scaleX(${q.n / q.of})"></i></u></span><span class="sm">${q.ok ? 'Done' : `${q.n}/${q.of}`}</span></div>`).join('')}${S.gift !== day() ? `<button class="qr giftb" data-do="gift"><span class="ck">${gift}</span><span><b>Open today's gift</b></span></button>` : ''}</section>
 ${(x => `<button class="wod" data-w="${esc(x.w)}"><small>Word of the day</small><b><code>${esc(x.w)}</code></b><span>${esc(x.mean)}</span></button>`)(wordToday())}
+${(p => (p ? `<button class="rec glow mk" style="--c:${p.c}" data-wo="p:${p.id}"><small>${p.n ? `Keep building: step ${p.n + 1} of ${p.steps.length}` : 'Build something real'}</small><b>${p.name}</b><span>${p.what}</span></button>` : ''))(shop.next())}
 ${GROUPS.map(g => `<section class="grp"><div><h2>${g.name}</h2><span class="soft sm">${g.note}</span></div><div class="cards">${g.subs.map(s => { const n = BANK[s].length, d = IDS.filter(i => ALL[i].s === s && solved(i)).length; return `<button class="card glow" style="--c:${g.color}" data-sub="${s}"><span class="m" aria-hidden="true">${esc(SUBJECTS[s].mark)}</span><span class="lv">Lv ${lvOf(s)}</span><b>${esc(SUBJECTS[s].name)}</b>${steps(lvOf(s))}<small>${d}/${n} solved</small></button>`; }).join('')}</div></section>`).join('')}</div>${nav()}`;
 };
 const subject = s => {
@@ -225,14 +226,14 @@ const lines = () => {
   const m = $('.match'); if (!m || !R?.q?.pairs) return; const b = m.getBoundingClientRect(), C = ['#2f55e0', '#c4265f', '#bd4a08', '#0a7871'];
   m.querySelector('svg').innerHTML = R.q.pairs.map((p, i) => { const j = R.q.right.indexOf(R.pick[p[0]]); if (j < 0) return ''; const a = m.querySelector(`[data-l="${i}"]`).getBoundingClientRect(), z = m.querySelector(`[data-r="${j}"]`).getBoundingClientRect(), x = a.right - b.left, X = z.left - b.left, y = a.top + a.height / 2 - b.top, Y = z.top + z.height / 2 - b.top, h = (x + X) / 2; return `<path d="M${x} ${y}C${h} ${y} ${h} ${Y} ${X} ${Y}" fill="none" stroke="${C[i]}" stroke-width="4"/>`; }).join('');
 };
-const VIEWS = { progress: () => progress(), sub: () => subject(open), study: () => study(), vocab: () => vocab(), deck: () => deck(), topic: () => topic(open), games: () => gamesPage(), camp: () => camp(), home: () => home() };
+const VIEWS = { progress: () => progress(), sub: () => subject(open), study: () => study(), vocab: () => vocab(), deck: () => deck(), topic: () => topic(open), build: () => shop.hub(), games: () => gamesPage(), camp: () => camp(), home: () => home() };
 const draw = () => {
   document.documentElement.classList.toggle('calm', S.calm); if (GM && !GM.end) return; clearInterval(T?.timer);
-  app.innerHTML = L ? mission() : GM ? overPage() : R ? (R.done ? finish() : play()) : (VIEWS[view] || home)();
-  const h = $('#hero'); if (h) { city.mount(h); if (!warm) { warm = true; for (const m of ['happy', 'sad']) for (const n of ['bot', ...Object.values(S.worn)]) new Image().src = `img/${n}_${m}.webp`; } } sites();
+  app.innerHTML = shop.W ? shop.view() : L ? mission() : GM ? overPage() : R ? (R.done ? finish() : play()) : (VIEWS[view] || home)();
+  const h = $('#hero'); if (h) { city.mount(h); if (!warm) { warm = true; for (const m of ['happy', 'sad']) for (const n of ['bot', ...Object.values(S.worn)]) new Image().src = `img/${n}_${m}.webp`; } } sites(); shop.ready();
   if ($('.stp')) showStep(); lines();
 };
-const turn = v => { L = null; view = v; const f = () => { app.classList.remove('in'); draw(); void app.offsetWidth; app.classList.add('in'); scrollTo(0, 0); }; f(); if (v === 'home') { countUp(); typeOut(); showParty(); } };
+const turn = v => { L = null; shop.close(); view = v; const f = () => { app.classList.remove('in'); draw(); void app.offsetWidth; app.classList.add('in'); scrollTo(0, 0); }; f(); if (v === 'home') { countUp(); typeOut(); showParty(); } };
 const typeOut = () => { const e = $('#say2'); if (!e || CALM()) return; const t = e.textContent, b = e.parentElement; b.style.minHeight = b.offsetHeight + 'px'; b.setAttribute('aria-label', t); let i = 0; const f = () => { if (!e.isConnected) return; i += 2; e.textContent = t.slice(0, i); if (i < t.length) setTimeout(f, 24); }; f(); };
 let tt; const toast = m => { $('.toast')?.remove(); $('#say').innerHTML = `<div class="toast">${esc(m)}</div>`; clearTimeout(tt); tt = setTimeout(() => { $('#say').innerHTML = ''; }, 2600); };
 
@@ -242,9 +243,9 @@ const PEAKS = [['the start', 0], ['Arthur\'s Seat', 251], ['Sugarloaf', 396], ['
 const peaks = () => { const i = PEAKS.findIndex(p => p[1] > S.m); return i < 0 ? [PEAKS[PEAKS.length - 1], null] : [PEAKS[i - 1], PEAKS[i]]; };
 const party = [];
 const earn = (m, c) => { const a = S.m; S.m += m; S.got += c; for (const p of PEAKS) if (p[1] > a && p[1] <= S.m) party.push({ t: `You passed ${p[0]}!`, x: `That is ${p[1].toLocaleString()} metres of code. Here are 20 coins.`, c: 20 }); };
-const QUESTS = { right: ['Get 10 answers right', 10], round: ['Finish a round', 1], miss: ['Fix 3 missed questions', 3], lesson: ['Finish a mission', 1], word: ['Practise 5 words', 5], run: ['Get 5 right in a row', 5], level: ['Reach a new highest level', 1], game: ['Play 1 game', 1], games: ['Play 2 games', 2] };
+const QUESTS = { right: ['Get 10 answers right', 10], round: ['Finish a round', 1], miss: ['Fix 3 missed questions', 3], lesson: ['Finish a mission', 1], word: ['Practise 5 words', 5], run: ['Get 5 right in a row', 5], level: ['Reach a new highest level', 1], game: ['Play 1 game', 1], games: ['Play 2 games', 2], build: ['Get some code working', 1], fix: ['Fix a broken game', 1] };
 const quests = () => {
-  if (S.quest?.d !== day()) { const h = parseInt(hash(day()), 36), from = (a, k) => a[Math.floor(h / k) % a.length]; S.quest = { d: day(), ids: [from(missed().length > 4 ? ['right', 'miss'] : ['right', 'round'], 1), from(['lesson', 'word', 'lesson', 'run'], 7), from(['game', 'games'], 31)], n: {} }; }
+  if (S.quest?.d !== day()) { const h = parseInt(hash(day()), 36), from = (a, k) => a[Math.floor(h / k) % a.length]; S.quest = { d: day(), ids: [from(missed().length > 4 ? ['right', 'miss'] : ['right', 'round'], 1), from(['lesson', 'word', 'lesson', 'run'], 7), from(['game', 'build', 'fix', 'games', 'build'], 31)], n: {} }; }
   return S.quest.ids.map(k => { const of = QUESTS[k][1], n = Math.min(of, S.quest.n[k] || 0); return { k, t: QUESTS[k][0], of, n, ok: n >= of }; });
 };
 const bump = (k, n = 1, most) => {
@@ -259,6 +260,7 @@ const BADGES = [
   ['l1', 'Curious', 'Finish a mission', () => allLes() >= 1, 'A'], ['l10', 'Bookworm', 'Finish 10 missions', () => allLes() >= 10, 'A+'], ['l5', 'Topic master', 'All missions in a subject', () => Object.keys(SUBJECTS).some(s => les(s) === 5), '{ }'], ['l60', 'Professor', 'Finish all 60 missions', () => allLes() >= 60, '60'],
   ['w10', 'Wordsmith', 'Know 10 words', () => known() >= 10, 'Aa'], ['w100', 'Walking dictionary', 'Know every word', () => known() >= WORDS_ALL.length, 'A-Z'],
   ['lv5', 'Halfway up', 'Reach level 5', () => topLv() >= 5, 'L5'], ['lv10', 'Summit', 'Reach level 10', () => topLv() >= 10, 'L10'], ['sub', 'Explorer', 'Try all 12 subjects', () => Object.keys(SUBJECTS).every(s => S.sub[s]?.n), '12'], ['tr5', 'Robot driver', 'Finish 5 Robot Run levels', () => S.trail >= 5, 'go'], ['tr14', 'Robot master', 'Finish all 14 Robot Run levels', () => S.trail >= MAPS.length, '<>'],
+  ['p1', 'Builder', 'Finish a mini project', () => shop.count.p() >= 1, '{}'], ['p6', 'Master builder', 'Finish every mini project', () => shop.count.p() >= Object.keys(PROJECTS).length, 'P6'], ['c5', 'Real coder', 'Solve 5 coding challenges', () => shop.count.c() >= 5, '>_'], ['c30', 'Python pro', 'Solve all 30 challenges', () => shop.count.c() >= CHALLENGES.length, 'Py'], ['f3', 'Bug fixer', 'Fix 3 games', () => shop.count.f() >= 3, 'fix'], ['f15', 'Game doctor', 'Fix all 15 games', () => shop.count.f() >= FIXES.length, '+'],
   ['b1', 'Boss beater', 'Beat a boss', () => Object.keys(S.boss).length >= 1, '!'], ['b4', 'Legend', 'Beat all four bosses', () => Object.keys(S.boss).length >= 4, '!!'], ['q15', 'Quick thinker', '15 in Lightning Round', () => (S.best.quick || 0) >= 15, '60s'],
 ];
 const medals = () => BADGES.forEach(b => { if (!S.badges[b[0]] && b[3]()) { S.badges[b[0]] = 1; party.push({ t: b[1], x: `New badge: ${b[2].toLowerCase()}. +10 coins`, c: 10, a: medal(b, 1) }); } });
@@ -277,6 +279,7 @@ const chat = () => {
   if (next && next[1] - S.m < 150) a.push(`Only ${next[1] - S.m} m to ${next[0]}. I can see the top!`);
   if (m > 4) a.push(`You have ${m} missed questions waiting. Fixing them is the fastest way to learn.`);
   if (allLes() < 60) a.push('Part of the city is still dark. Pick a building in Study and help me switch the lights on.');
+  if (shop.count.p() + shop.count.f() < 3) a.push('Want to make something? Build has mini projects, and broken games that need you.');
   if (Object.keys(S.boost).length) a.push(`You have a boost ready for ${SUBJECTS[Object.keys(S.boost)[0]].name}. It pays double!`);
   if (S.trail < MAPS.length) a.push(`My motors only follow Python. Can you program me through level ${S.trail + 1} of Robot Run?`);
   if (Object.keys(S.boss).length < 4) a.push('There is a boss in Games. I\'ll guard the exit. From far away.');
@@ -284,6 +287,8 @@ const chat = () => {
   a.push('Fun fact: half a byte is called a nibble. That\'s me!', 'Getting it wrong is fine. That\'s how the hints get into your head.', 'Drag across the city to aim the drone. Tap it for lightning!');
   return a[k % a.length];
 };
+/* The player's own code is kept as it is (it is always shown as text), and words like == keep their signs */
+const cleanAll = x => { const o = clean(x), code = c => (typeof c === 'string' ? c.slice(0, 20000) : ''); o.pad = code(x.pad); for (const k of ['proj', 'ch']) for (const id in o[k] || {}) if (typeof x[k][id].c === 'string') o[k][id].c = code(x[k][id].c); if (x.vox && typeof x.vox === 'object') { o.vox = {}; for (const w in x.vox) if (VOC[w] && Array.isArray(x.vox[w])) o.vox[w] = clean(x.vox[w]); } return o; };
 const clean = (x, d = 0) => { if (typeof x === 'number') return Number.isFinite(x) ? x : 0; if (typeof x === 'boolean' || x === null) return x; if (typeof x === 'string') return x.replace(/[^\w: -]/g, '').slice(0, 40); if (Array.isArray(x)) return x.slice(0, 20).map(v => clean(v, d + 1)); if (typeof x === 'object' && d < 5) { const o = {}; for (const k in x) if (/^[\w: -]{1,40}$/.test(k) && k !== '__proto__') o[k] = clean(x[k], d + 1); return o; } return 0; };
 
 /* ---------- light ---------- */
@@ -309,7 +314,7 @@ const lessonOf = l => Math.min(4, Math.floor((l - 1) / 2)), tidy = s => String(s
 const building = (s, big) => { const next = LESSONS[s].findIndex((_, i) => !S.les[s + i]); return `<span class="bld ${big ? 'big' : ''} ${next < 0 ? 'full' : ''}" style="--c:${color(s)}" aria-hidden="true"><b>${esc(SUBJECTS[s].mark)}</b>${[4, 3, 2, 1, 0].map(i => `<i class="${S.les[s + i] ? 'lit' : i === next ? 'nxt' : ''}" style="--d:${i}"><u></u><u></u><u></u><u></u></i>`).join('')}</span>`; };
 const dial = n => `<svg class="dial" viewBox="0 0 100 100" role="img" aria-label="${n} of 4 locks open">${[0, 1, 2, 3].map(i => `<path class="${i < n ? 'on' : ''} ${i === n - 1 ? 'now' : ''}" d="M50 8A42 42 0 0 1 90.500 38.800" transform="rotate(${i * 90 + 8} 50 50)"/>`).join('')}<g class="core ${n >= 4 ? 'open' : ''}" style="transform:rotate(${n * 90}deg)"><circle cx="50" cy="50" r="27"/><path d="M50 28v44M28 50h44"/><circle cx="50" cy="50" r="9"/></g></svg>`;
 const before = (s, i) => pop(`${bot('idle', S.worn)}<h2>${esc(PLACES[s].replace(/^the /, 'The '))} is still dark</h2><p>This round is about <b>${esc(LESSONS[s][i][0].toLowerCase())}</b>. Do the mission first and you get a boost for the round:</p><ul class="perks"><li>${bolt}<span>Double metres</span></li><li>${bolt}<span>A second try on one wrong answer</span></li></ul><button class="go" data-les="${s}${i}">Do the mission (2 minutes)</button><button class="pill" data-now="${s}${i}">Skip it, start the round</button>`);
-const openLesson = (s, i, back) => { $('#pop').innerHTML = ''; if (!back) { R = null; if (GM) stopGame(); open = s; view = 'topic'; } L = { s, i, back, clean: true }; beat(back ? 1 : 0); };
+const openLesson = (s, i, back) => { $('#pop').innerHTML = ''; if (!back) { R = null; if (GM) stopGame(); open = s; view = 'topic'; } shop.close(); L = { s, i, back, clean: true }; beat(back ? 1 : 0); };
 const beat = b => {
   const m = MISSIONS[L.s][L.i]; Object.assign(L, { b, ok: false, pick: null, tried: [], moves: 0 });
   if (b === 1) L.opts = shuffle(Array.isArray(m.p) ? [tidy(LESSONS[L.s][L.i][1][0][3]), ...m.p] : [m.p.r, ...m.p.w]); if (b === 2) L.opts = shuffle(m.f.slice(0, 3)); if (b === 3) L.at = slots(m.h[1]).filter(x => x.pick).map(() => 0);
@@ -419,7 +424,7 @@ const gear = k => {
   save(); draw();
 };
 sfx.when(() => !S.quiet);
-$('#pop').addEventListener('click', e => { const w = e.target.closest('[data-w]'); if (w && !w.closest('button')) return sheet(w.dataset.w); if (e.target.classList.contains('veil') && $('.sheet')) return DO.close(); const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.do === 'close') return DO.close(); if (d.know) { const k = box(d.know) >= 2; S.vox[d.know] = k ? [1, day()] : [2, day(ago(-2))]; medals(); save(); $('#pop').innerHTML = ''; draw(); return toast(k ? 'Back in your practice pile' : 'Added to the words you know'); } if (d.les) return openLesson(d.les.slice(0, -1), +d.les.slice(-1)); if (d.now) { S.skipLes[d.now] = 1; $('#pop').innerHTML = ''; start(d.now.slice(0, -1), true); } });
+$('#pop').addEventListener('click', e => { const w = e.target.closest('[data-w]'); if (w && !w.closest('button') && !w.closest('.exm')) return sheet(w.dataset.w); if (e.target.classList.contains('veil') && $('.sheet')) return DO.close(); const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.wa) return shop.click(d); if (d.do === 'close') return DO.close(); if (d.know) { const k = box(d.know) >= 2; S.vox[d.know] = k ? [1, day()] : [2, day(ago(-2))]; medals(); save(); $('#pop').innerHTML = ''; draw(); return toast(k ? 'Back in your practice pile' : 'Added to the words you know'); } if (d.les) return openLesson(d.les.slice(0, -1), +d.les.slice(-1)); if (d.now) { S.skipLes[d.now] = 1; $('#pop').innerHTML = ''; start(d.now.slice(0, -1), true); } });
 app.addEventListener('input', e => { if (e.target.id === 'find') find(e.target.value); if (e.target.id === 'vfind') $('#wl').innerHTML = wordList(e.target.value); });
 addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.w')) { e.preventDefault(); sheet(e.target.dataset.w); } });
 
@@ -430,14 +435,15 @@ const DO = {
   idk, deck: startDeck, quit: () => { const v = R?.mode === 'les' ? 'topic' : 'home'; if (R?.mode === 'les') open = R.les[0]; R = null; turn(v); }, next: go,
   watch: () => { R.watch = true; draw(); $('.stp').scrollIntoView({ block: 'center', behavior: 'smooth' }); },
   quiet: () => { S.quiet = !S.quiet; save(); draw(); sfx('coin'); }, calm: () => { S.calm = !S.calm; save(); draw(); },
-  copy: async () => { const t = btoa(JSON.stringify(S)); try { await navigator.clipboard.writeText(t); toast('Copied. Paste it on your other device.'); } catch { $('#imp').value = t; $('#imp').select(); toast('Copy the code from the box'); } },
-  paste: () => { try { const x = clean(JSON.parse(atob($('#imp').value.trim()))); if (x.v !== 1 || !x.q) throw 0; x.epoch = S.epoch; S = merge(S, full(x)); medals(); save(); draw(); toast('Progress added'); sfx('win'); } catch { toast('That code doesn\'t look right. Copy all of it and try again.'); } },
+  copy: async () => { const t = btoa(JSON.stringify(S).replace(/[\u0080-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'))); try { await navigator.clipboard.writeText(t); toast('Copied. Paste it on your other device.'); } catch { $('#imp').value = t; $('#imp').select(); toast('Copy the code from the box'); } },
+  paste: () => { try { const x = cleanAll(JSON.parse(atob($('#imp').value.trim()))); if (x.v !== 1 || !x.q) throw 0; x.epoch = S.epoch; S = merge(S, full(x)); medals(); save(); draw(); toast('Progress added'); sfx('win'); } catch { toast('That code doesn\'t look right. Copy all of it and try again.'); } },
   close: () => { $('#pop').innerHTML = ''; showParty(); }, hint: hintIt, skip, check,
   reset: () => { if (!sure) { sure = true; draw(); setTimeout(() => { sure = false; if (view === 'progress' && !R) draw(); }, 4000); return; } sure = false; S = fresh(S.epoch + 1); save(); draw(); toast('Progress erased'); },
 };
 app.addEventListener('click', e => {
   const w = e.target.closest('[data-w]'); if (w) { const b = w.closest('button'); if (!b || b === w) return sheet(w.dataset.w); }
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset; if (b.closest('#game')) return;
+  if (shop.click(d)) return;
   if (d.do) return DO[d.do]();
   if (d.start) return start(d.start);
   if (d.go) { if (GM) stopGame(); return turn(d.go); }
@@ -457,21 +463,26 @@ app.addEventListener('click', e => {
   else if (d.r) { const r = q.right[d.r]; for (const k in R.pick) if (R.pick[k] === r) delete R.pick[k]; const l = R.left ?? q.pairs.map(p => p[0]).find(x => !R.pick[x]); if (l) R.pick[l] = r; R.left = null; }
   draw();
 });
+app.addEventListener('submit', e => shop.submit(e)); app.addEventListener('keydown', e => shop.keydown(e));
+/* Tapping a code key must not close the phone's keyboard */
+app.addEventListener('mousedown', e => { if (e.target.closest('.keys, .pcs')) e.preventDefault(); });
 app.addEventListener('input', e => {
-  if (!R || R.res) return; const t = e.target;
+  shop.input(e); if (!R || R.res) return; const t = e.target;
   if (t.id === 'typed') R.pick = t.value;
   if (t.id === 'fill') { const q = R.q; R.pick = t.value = t.value.replace(/[^a-z]/gi, '').slice(0, given(q).filter(x => !x).length); const f = filled(q), g = given(q), cur = f.findIndex(c => !c); document.querySelectorAll('.boxes span').forEach((s, i) => { s.textContent = f[i]; s.className = g[i] ? 'giv' : i === cur ? 'cur' : ''; }); }
   $('[data-do=check]').disabled = !ready();
 });
 addEventListener('keydown', e => {
-  if (e.key === 'Escape' && $('#pop').innerHTML) return DO.close(); if (!R || R.done || L || GM || $('#pop').innerHTML || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'Escape' && $('#pop').innerHTML) return DO.close(); if (!R || R.done || L || GM || shop.W || $('#pop').innerHTML || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'Enter' && (e.target.tagName !== 'BUTTON' || e.target.dataset.opt)) { e.preventDefault(); R.res ? go() : check(); }
   else if (/^[1-4]$/.test(e.key) && R.q.k === 'm' && !R.res && R.q.opts[e.key - 1] !== undefined) { R.pick = R.q.opts[e.key - 1]; draw(); }
 });
 addEventListener('resize', lines); document.fonts?.ready.then(lines);
 
+const shop = makeShop({ $, esc, rich, say, paint, bot, earn, bump, medals, save, sfx, fx, loot, coin, day, hash, shuffle, toast, CALM, draw, color, stars, turn, countUp, pop, nav, party: () => showParty(), clear: () => { R = null; L = null; if (GM) stopGame(); $('#pop').innerHTML = ''; }, get S() { return S; } });
+
 /* Keep the round going when a new version of the page loads */
-const boot = d => { if (d?.L?.s) L = d.L; if (d?.R) { R = d.R; } if (d?.view) { view = d.view; open = d.open || ''; } draw(); if (!window.claude?.use) rope(); };
-const hot = window.claude?.hot; hot?.snapshot?.(() => ({ R, L, view, open }));
+const boot = d => { if (d?.L?.s) L = d.L; if (d?.R) { R = d.R; } if (d?.W) shop.W = d.W; if (d?.view) { view = d.view; open = d.open || ''; } draw(); if (!window.claude?.use) rope(); };
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({ R, L, W: shop.W, view, open }));
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 }

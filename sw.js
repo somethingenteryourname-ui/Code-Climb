@@ -1,9 +1,9 @@
 /* Keeps a copy of the app on the phone so it opens without internet.
    With internet it always gets the newest files first, so updates show up by themselves. */
-const CACHE = 'code-climb-v5';
+const CACHE = 'code-climb-v6';
 const ITEMS = ['bot', 'scarf', 'beanie', 'shades', 'lamp', 'pack', 'phones', 'cape', 'wizard', 'nerd', 'crown'];
 const PICS = [...ITEMS.flatMap(n => ['idle', 'happy', 'sad'].map(m => `img/${n}_${m}.webp`)), ...['win', 'neon', 'sky', 'flash', 'data', 'still'].map(n => `img/city_${n}.webp`), ...['car1', 'car2', 'drone', 'top', 'room'].map(n => `img/${n}.webp`)];
-const FILES = ['./', 'app.js', 'bank.js', 'makers.js', 'lessons.js', 'words.js', 'missions.js', 'runs.js', 'traces.js', 'scene.js', 'city.js', 'games.js', 'style.css', 'manifest.webmanifest', 'fonts/rubik-latin-wght-normal.woff2',
+const FILES = ['./', 'app.js', 'bank.js', 'makers.js', 'lessons.js', 'words.js', 'missions.js', 'runs.js', 'traces.js', 'scene.js', 'city.js', 'games.js', 'python.js', 'projects.js', 'fixes.js', 'workshop.js', 'style.css', 'manifest.webmanifest', 'fonts/rubik-latin-wght-normal.woff2',
   'fonts/jetbrains-mono-latin-wght-normal.woff2', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', ...PICS];
 
 self.addEventListener('install', e => {
